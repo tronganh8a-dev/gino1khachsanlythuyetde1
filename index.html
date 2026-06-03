@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>特定技能評価試験（宿泊分野）ランダム練習 | Anh Trọng Dạy Gino</title>
+<style>
+  :root {
+    --green-dark: #2d5a1b;
+    --green-main: #4a7c2f;
+    --green-light: #6ba84a;
+    --gold: #c8a84b;
+    --gold-hover: #e0c060;
+    --bg: #f5f5f0;
+    --white: #ffffff;
+    --gray-light: #f0f0f0;
+    --gray-border: #c8c8c8;
+    --selected: #e8a800;
+    --selected-bg: #fff3cc;
+    --correct: #2d7a2d;
+    --correct-bg: #e8f5e8;
+    --wrong: #cc2222;
+    --wrong-bg: #fdeaea;
+    --text: #222;
+    --shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic','Noto Sans JP',sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+
+  /* START SCREEN */
+  #startScreen {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 100vh;
+  }
+  .start-card {
+    background: white; border-radius: 4px; box-shadow: var(--shadow);
+    width: 860px; max-width: 95vw; padding: 40px 48px 32px;
+    border-top: 6px solid var(--green-main);
+  }
+  .prometric-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 28px;
+  }
+  .prometric-header h1 {
+    font-size: 22px; font-weight: 700;
+    color: var(--green-main); line-height: 1.4;
+  }
+  .prometric-logo {
+    font-size: 20px; font-weight: 700; color: var(--green-main);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .prometric-logo .star { color: var(--green-light); font-size: 26px; }
+  .start-info { font-size: 15px; line-height: 2.0; color: #333; margin-bottom: 20px; }
+  .start-info strong { font-weight: 700; color: var(--green-dark); }
+  .start-notice {
+    border-top: 1px solid #ddd; padding-top: 18px;
+    font-size: 14px; color: #555;
+  }
+  .start-notice h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .start-notice ul { padding-left: 20px; line-height: 2.2; }
+  .start-btn-wrap { display: flex; justify-content: flex-end; margin-top: 24px; }
+  .start-btn {
+    background: var(--green-main); color: white; border: none;
+    padding: 12px 36px; border-radius: 3px; font-size: 16px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .start-btn:hover { background: var(--green-dark); }
+
+  /* EXAM SCREEN */
+  #examScreen { display: none; flex-direction: column; min-height: 100vh; }
+
+  .top-bar {
+    background: #1a1a1a; color: white;
+    padding: 6px 16px; display: flex;
+    justify-content: space-between; align-items: center;
+    font-size: 13px; min-height: 38px;
+  }
+  .top-bar-left { display: flex; flex-direction: column; gap: 1px; }
+  .top-bar-center { display: flex; align-items: center; gap: 10px; }
+  .timer-display { font-size: 20px; font-weight: 700; letter-spacing: 2px; font-family: monospace; }
+  .timer-display.warning { color: #ff6b35; }
+  .end-btn {
+    background: var(--gold); color: #333; border: none;
+    padding: 6px 18px; border-radius: 3px; font-size: 14px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .end-btn:hover { background: var(--gold-hover); }
+
+  .exam-title-bar {
+    background: var(--green-main); color: white;
+    padding: 5px 16px; display: flex;
+    justify-content: space-between; font-size: 13px; font-weight: 500;
+  }
+
+  .exam-body {
+    flex: 1; display: flex; background: var(--bg);
+  }
+
+  .side-nav {
+    width: 56px; background: var(--bg);
+    padding: 12px 8px; display: flex;
+    flex-direction: column; gap: 4px; flex-shrink: 0;
+  }
+  .nav-btn {
+    width: 36px; height: 36px; border-radius: 3px; border: none;
+    background: var(--green-light); color: white;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit; transition: background 0.15s;
+  }
+  .nav-btn.current { background: var(--green-main); outline: 2px solid #fff; }
+  .nav-btn.answered { background: #888; }
+  .nav-btn:hover { opacity: 0.85; }
+
+  .exam-main {
+    flex: 1; padding: 16px 20px;
+    overflow-y: auto; max-height: calc(100vh - 100px);
+  }
+  .question-card {
+    background: white; border-radius: 4px;
+    box-shadow: var(--shadow); overflow: hidden; max-width: 860px;
+  }
+  .q-header {
+    background: #f5f5f0; padding: 14px 20px;
+    font-size: 15px; line-height: 1.7;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .q-number { color: var(--green-dark); font-weight: 700; }
+  .q-furigana { font-size: 12px; color: #888; margin-top: 4px; }
+
+  .options-list { padding: 14px 20px; display: flex; flex-direction: column; gap: 9px; }
+  .option-item {
+    border: 2px solid var(--gray-border); border-radius: 3px;
+    padding: 12px 16px; cursor: pointer; font-size: 15px;
+    transition: all 0.12s; background: white;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .option-item:hover { border-color: var(--green-light); background: #f5faf2; }
+  .option-item.selected { background: var(--selected-bg); border-color: var(--selected); }
+  .option-item.correct { background: var(--correct-bg) !important; border-color: var(--correct) !important; color: var(--correct); font-weight: 600; }
+  .option-item.wrong { background: var(--wrong-bg) !important; border-color: var(--wrong) !important; color: var(--wrong); }
+  .opt-num {
+    min-width: 24px; height: 24px; border-radius: 50%;
+    background: var(--gray-border); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .option-item.correct .opt-num { background: var(--correct); }
+  .option-item.wrong .opt-num { background: var(--wrong); }
+  .opt-text { flex: 1; line-height: 1.5; }
+  .opt-badge { margin-left: auto; font-size: 18px; flex-shrink: 0; }
+
+  .result-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 700; margin: 8px 20px;
+  }
+  .result-tag.correct-tag { background: var(--correct-bg); color: var(--correct); }
+  .result-tag.wrong-tag { background: var(--wrong-bg); color: var(--wrong); }
+
+  .explanation {
+    background: #fffef0; border-top: 2px solid var(--gold);
+    padding: 14px 20px; font-size: 13px; line-height: 1.8;
+  }
+  .exp-question-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .exp-question-vn {
+    background: #fffbee; border-left: 3px solid var(--gold);
+    border-radius: 3px; padding: 7px 12px; margin-bottom: 10px;
+    font-size: 13px; color: #333; line-height: 1.7;
+  }
+  .exp-label { font-weight: 700; color: var(--green-dark); display: block; margin-bottom: 4px; }
+  .exp-vn {
+    background: rgba(255,255,255,0.8); border-left: 3px solid var(--green-light);
+    border-radius: 3px; padding: 8px 12px; margin-bottom: 6px;
+    font-size: 13px; line-height: 1.7;
+  }
+  .exp-jp {
+    background: rgba(255,255,255,0.5); border-radius: 3px;
+    padding: 7px 12px; font-size: 12px; color: #555; line-height: 1.7; margin-bottom: 10px;
+  }
+  .vocab-label { font-weight: 700; color: var(--green-dark); font-size: 12px; margin-bottom: 5px; }
+  .vocab-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 5px;
+  }
+  .vocab-item {
+    background: rgba(255,255,255,0.9); border: 1px solid #e0d8a0;
+    border-radius: 3px; padding: 6px 10px; font-size: 12px; line-height: 1.5;
+  }
+  .vocab-jp { font-weight: 700; color: var(--green-dark); }
+  .vocab-vn { color: #555; }
+
+  .bottom-bar {
+    background: #1a1a1a; padding: 8px 16px;
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .bottom-left { display: flex; gap: 8px; }
+  .bottom-right { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px; background: #333;
+    border: none; border-radius: 3px; color: white;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: #555; }
+  .progress-info { color: #aaa; font-size: 13px; }
+  .nav-prev, .nav-next {
+    padding: 8px 20px; border: none; border-radius: 3px;
+    font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .nav-prev { background: #666; color: white; }
+  .nav-prev:hover { background: #888; }
+  .nav-next { background: var(--green-main); color: white; }
+  .nav-next:hover { background: var(--green-dark); }
+  .nav-prev:disabled, .nav-next:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RESULT SCREEN */
+  #resultScreen {
+    display: none; flex: 1; align-items: center;
+    justify-content: center; padding: 32px 16px; background: var(--bg);
+  }
+  .result-card {
+    background: white; border-radius: 4px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    width: 640px; max-width: 95vw; padding: 40px;
+    text-align: center; border-top: 6px solid var(--green-main);
+  }
+  .result-score-circle {
+    width: 130px; height: 130px; border-radius: 50%;
+    margin: 0 auto 20px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 700; border: 6px solid;
+  }
+  .result-score-circle.pass { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .result-score-circle.fail { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+  .result-score-circle .big-num { font-size: 36px; line-height: 1; }
+  .result-score-circle .sub { font-size: 13px; margin-top: 2px; }
+  .result-verdict { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .result-verdict.pass { color: var(--correct); }
+  .result-verdict.fail { color: var(--wrong); }
+  .result-detail { font-size: 14px; color: #666; margin-bottom: 24px; line-height: 1.8; }
+  .result-breakdown {
+    text-align: left; border: 1px solid #e0e0e0;
+    border-radius: 4px; overflow: hidden; margin-bottom: 20px;
+    max-height: 320px; overflow-y: auto;
+  }
+  .breakdown-row {
+    display: flex; align-items: center;
+    padding: 8px 14px; border-bottom: 1px solid #eee;
+    font-size: 13px; gap: 10px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .q-label { font-weight: 700; width: 48px; flex-shrink: 0; }
+  .breakdown-row .q-text { flex: 1; color: #555; font-size: 12px; }
+  .breakdown-row .q-result { font-size: 16px; }
+  .retry-btn {
+    background: var(--green-main); color: white; border: none;
+    padding: 12px 32px; border-radius: 3px; font-size: 15px;
+    font-weight: 700; cursor: pointer; font-family: inherit; margin-right: 12px;
+  }
+  .retry-btn:hover { background: var(--green-dark); }
+  .new-set-btn {
+    background: var(--gold); color: #333; border: none;
+    padding: 12px 32px; border-radius: 3px; font-size: 15px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .new-set-btn:hover { background: var(--gold-hover); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: white; border-radius: 4px; padding: 32px 36px;
+    max-width: 380px; width: 90%; text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  .modal-box p { font-size: 15px; line-height: 1.7; margin-bottom: 20px; }
+  .modal-btns { display: flex; gap: 12px; justify-content: center; }
+  .modal-cancel { background: #ccc; color: #333; border: none; padding: 10px 24px; border-radius: 3px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .modal-ok { background: var(--green-main); color: white; border: none; padding: 10px 24px; border-radius: 3px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  .category-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px; margin-bottom: 6px;
+    background: #ddeeff; color: var(--green-dark);
+  }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+  <div class="start-card">
+    <div class="prometric-header">
+      <h1>特定技能評価試験（宿泊分野）<br>練習モード — Luyện thi Kỹ năng đặc định Khách sạn</h1>
+      <div class="prometric-logo">
+        <span class="star">🏨</span> GINO
+      </div>
+    </div>
+    <div class="start-info">
+      <strong>試験名（しけんめい）：</strong>宿泊業技能測定試験（しゅくはくぎょうぎのうそくていしけん）<br>
+      <strong>問題数（もんだいすう）：</strong>30問（もん）<br>
+      <strong>試験時間（しけんじかん）：</strong>60分（ふん）<br>
+      <strong>合格基準（ごうかくきじゅん）：</strong>20問以上（いじょう）正解（せいかい）（67%以上）<br>
+      <strong>出題範囲（しゅつだいはんい）：</strong>フロント業務 ／ 企画・広報 ／ 接客業務 ／ レストランサービス ／ 安全衛生 ／ 一般知識
+    </div>
+    <div class="start-notice">
+      <h3>📋 受験上の注意（じゅけんじょうのちゅうい）/ Lưu ý thi</h3>
+      <ul>
+        <li>問題はランダムに出題されます / Câu hỏi được chọn ngẫu nhiên</li>
+        <li>選択肢を選ぶと即時に正誤が表示されます / Chọn đáp án sẽ hiện kết quả ngay</li>
+        <li>時間切れになると自動的に終了します / Hết giờ tự động kết thúc</li>
+        <li>「終了」ボタンで途中で試験を終わらせることができます / Có thể kết thúc sớm bằng nút 終了</li>
+      </ul>
+    </div>
+    <div class="start-btn-wrap">
+      <button class="start-btn" onclick="startExam()">試験開始（しけんかいし） ▶ Bắt đầu thi</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXAM SCREEN -->
+<div id="examScreen">
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <span>宿泊業技能測定試験 練習モード</span>
+      <span style="color:#aaa;font-size:11px;">Anh Trọng Dạy Gino — Khách sạn</span>
+    </div>
+    <div class="top-bar-center">
+      <span>⏱</span>
+      <span id="timerDisplay" class="timer-display">01:00:00</span>
+    </div>
+    <button class="end-btn" onclick="confirmEnd()">終了（しゅうりょう）</button>
+  </div>
+  <div class="exam-title-bar">
+    <span id="qNumLabel">設問：1</span>
+    <span id="progressInfo">0 / 30 回答済</span>
+  </div>
+  <div class="exam-body">
+    <div class="side-nav" id="sideNav"></div>
+    <div class="exam-main" id="examMain"></div>
+  </div>
+  <div class="bottom-bar">
+    <div class="bottom-left"></div>
+    <div class="progress-info" id="progressInfoBottom"></div>
+    <div class="bottom-right">
+      <button class="nav-prev" id="prevBtn" onclick="navigate(-1)">◀ 前（まえ）へ</button>
+      <button class="nav-next" id="nextBtn" onclick="navigate(1)">次（つぎ）へ ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" style="display:none;flex:1;align-items:center;justify-content:center;padding:32px 16px;background:var(--bg);">
+  <div class="result-card">
+    <div class="result-score-circle" id="resultCircle">
+      <div class="big-num" id="resultScore">0/30</div>
+      <div class="sub" id="resultPass">—</div>
+    </div>
+    <div class="result-verdict" id="resultVerdict"></div>
+    <div class="result-detail" id="resultDetail"></div>
+    <div class="result-breakdown" id="resultBreakdown"></div>
+    <button class="retry-btn" onclick="retryExam()">もう一度（いちど）挑戦（ちょうせん）</button>
+    <button class="new-set-btn" onclick="newSet()">トップへ戻る</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <p id="modalText">試験を終了しますか？</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="modal-ok" onclick="finishExam()">終了する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BANK = [
+  // === Nhóm 1: フロント業務 ===
+  {
+    cat:"フロント業務",
+    jp:"予約（よやく）の問（と）い合（あ）わせがあったとき、最初（さいしょ）に確認（かくにん）することは何（なに）ですか？",
+    fu:"（よやくの といあわせが あったとき、さいしょに かくにんすることは なにですか？）",
+    vn:"Khi có yêu cầu đặt phòng, điều đầu tiên cần xác nhận là gì?",
+    opts:["お客様の氏名（しめい）と連絡先（れんらくさき）","宿泊希望日（しゅくはくきぼうび）に空室（くうしつ）があるかどうか","お客様の支払方法（しはらいほうほう）"],
+    ans:1,
+    evn:"Khi có yêu cầu đặt phòng, việc đầu tiên phải xác nhận là ngày khách muốn ở có còn phòng hay không. Nếu không có phòng trống (満室), đặt phòng không thể thực hiện được.",
+    ejp:"予約問い合わせへの対応として、まず宿泊希望日に空室（くうしつ）があるかどうかを確認することが最優先です。空室がなければ予約は成立しません。",
+    vocab:[["空室（くうしつ）","phòng trống"],["満室（まんしつ）","hết phòng, kín phòng"],["宿泊希望日（しゅくはくきぼうび）","ngày muốn lưu trú"]]
+  },
+  {
+    cat:"フロント業務",
+    jp:"外国人（がいこくじん）のお客様（きゃくさま）がチェックインする際（さい）、日本（にほん）の法律（ほうりつ）で定（さだ）められている対応（たいおう）は何（なに）ですか？",
+    fu:"（がいこくじんの おきゃくさまが チェックインする さい、にほんの ほうりつで さだめられている たいおうは なにですか？）",
+    vn:"Khi khách nước ngoài check-in, quy định pháp luật Nhật Bản yêu cầu phải làm gì?",
+    opts:["クレジットカードのコピーをとる","名刺（めいし）をいただく","パスポートのコピーをとって保管（ほかん）する"],
+    ans:2,
+    evn:"Theo pháp luật Nhật Bản, khi khách nước ngoài check-in, cơ sở lưu trú bắt buộc phải sao chụp và lưu giữ hộ chiếu của họ.",
+    ejp:"日本の法律により、外国人宿泊者のパスポートをコピーして保管することが義務付けられています。",
+    vocab:[["パスポート","hộ chiếu"],["保管（ほかん）","lưu trữ, bảo quản"],["外国人（がいこくじん）","người nước ngoài"]]
+  },
+  {
+    cat:"フロント業務",
+    jp:"チェックインの案内（あんない）で、必（かなら）ず説明（せつめい）しなければならないことはどれですか？",
+    fu:"（チェックインの あんないで、かならず せつめいしなければならないことは どれですか？）",
+    vn:"Khi hướng dẫn khách check-in, điều bắt buộc phải giải thích là gì?",
+    opts:["近隣（きんりん）のコンビニの場所（ばしょ）","非常口（ひじょうぐち）と避難経路（ひなんけいろ）","スタッフの名前（なまえ）"],
+    ans:1,
+    evn:"Khi hướng dẫn khách vào phòng, nhân viên bắt buộc phải giải thích rõ vị trí lối thoát hiểm và đường sơ tán trong trường hợp hỏa hoạn hoặc thiên tai.",
+    ejp:"ルームキーのお渡しとともに、火災・災害時に利用する非常口と避難経路を丁寧に説明することが義務です。",
+    vocab:[["非常口（ひじょうぐち）","lối thoát hiểm"],["避難経路（ひなんけいろ）","đường sơ tán"],["火災（かさい）","hỏa hoạn"]]
+  },
+  {
+    cat:"フロント業務",
+    jp:"チェックアウトの際（さい）、「館内利用（かんないりよう）」として確認（かくにん）するものはどれですか？",
+    fu:"（チェックアウトの さい、「かんないりよう」として かくにんするものは どれですか？）",
+    vn:"Khi check-out, 'sử dụng nội bộ' cần xác nhận những dịch vụ nào?",
+    opts:["お客様の宿泊（しゅくはく）プラン","プランに含（ふく）まれないルームサービスやマッサージなどの利用（りよう）","チェックインの時間（じかん）"],
+    ans:1,
+    evn:"Kannnai riyou (sử dụng nội bộ) là các dịch vụ không nằm trong gói phòng như room service, massage, đồ uống... cần phải xác nhận và tính thêm khi check-out.",
+    ejp:"「館内利用」とは、宿泊プランに含まれないサービス（ルームサービス・マッサージ・飲料など）の利用のことで、チェックアウト時に確認・精算が必要です。",
+    vocab:[["館内利用（かんないりよう）","sử dụng dịch vụ nội bộ"],["ルームサービス","room service"],["精算（せいさん）","thanh toán, quyết toán"]]
+  },
+  {
+    cat:"フロント業務",
+    jp:"お客様（きゃくさま）の客室（きゃくしつ）を訪問（ほうもん）する際（さい）の正（ただ）しい手順（てじゅん）はどれですか？",
+    fu:"（おきゃくさまの きゃくしつを ほうもんする さいの ただしい てじゅんは どれですか？）",
+    vn:"Quy trình đúng khi vào phòng khách là gì?",
+    opts:["ドアをノックせずにそのまま入（はい）る","ドアを開（あ）けてから声（こえ）をかける","ドアをノックするか呼（よ）び鈴（りん）を鳴（な）らし、お客様（きゃくさま）の許可（きょか）を得（え）てから入（はい）る"],
+    ans:2,
+    evn:"Bắt buộc phải gõ cửa hoặc bấm chuông và chờ khách cho phép mới được vào. Tuyệt đối không được tự ý vào phòng khách khi chưa có phép.",
+    ejp:"必ずドアをノックするか呼び鈴を鳴らし、お客様の「入ってください」という許可をもらってから客室に入らなければいけません。許可なく入室することは厳禁です。",
+    vocab:[["呼び鈴（よびりん）","chuông gọi cửa"],["許可（きょか）","sự cho phép"],["厳禁（げんきん）","nghiêm cấm"]]
+  },
+  {
+    cat:"フロント業務",
+    jp:"「稼働率（かどうりつ）」の計算方法（けいさんほうほう）として正（ただ）しいものはどれですか？",
+    fu:"（「かどうりつ」の けいさんほうほうとして ただしいものは どれですか？）",
+    vn:"Công thức tính tỷ lệ lấp đầy (OCC) là gì?",
+    opts:["宿泊売上（しゅくはくうりあげ）÷ 総室数（そうしつすう）× 100","予約室数（よやくしつすう）÷ 総室数（そうしつすう）× 100","チェックアウト数（すう）÷ チェックイン数（すう）× 100"],
+    ans:1,
+    evn:"Tỷ lệ lấp đầy (OCC) = Số phòng đã đặt ÷ Tổng số phòng × 100. Ví dụ: 70/100 phòng có khách = OCC 70%.",
+    ejp:"稼働率（OCC）は予約済みの部屋数÷総部屋数×100で算出します。例えば100室中70室が予約済みなら稼働率70%となります。",
+    vocab:[["稼働率（かどうりつ）","tỷ lệ lấp đầy, OCC"],["予約室数（よやくしつすう）","số phòng đã đặt"],["総室数（そうしつすう）","tổng số phòng"]]
+  },
+  {
+    cat:"フロント業務",
+    jp:"「ダイナミックプライシング」の説明（せつめい）として正（ただ）しいものはどれですか？",
+    fu:"（「ダイナミックプライシング」の せつめいとして ただしいものは どれですか？）",
+    vn:"Mô tả đúng về 'Dynamic Pricing' là gì?",
+    opts:["全（すべ）ての部屋（へや）を同（おな）じ価格（かかく）で販売（はんばい）する方法（ほうほう）","需要（じゅよう）や空室状況（くうしつじょうきょう）に応（おう）じて価格（かかく）を変動（へんどう）させ、収益（しゅうえき）を最大化（さいだいか）する方法（ほうほう）","季節（きせつ）に関係（かんけい）なく固定（こてい）した料金（りょうきん）を設定（せってい）する方法（ほうほう）"],
+    ans:1,
+    evn:"Dynamic Pricing là chiến lược điều chỉnh giá phòng tăng hoặc giảm tùy theo nhu cầu đặt phòng và tình trạng phòng trống, nhằm tối đa hóa doanh thu.",
+    ejp:"ダイナミックプライシングとは、お客様の予約状況や空室状況に応じて価格を高くしたり安くしたりする価格戦略で、収益・利益を最大化するために使われます。",
+    vocab:[["ダイナミックプライシング","định giá linh hoạt / dynamic pricing"],["需要（じゅよう）","nhu cầu"],["収益（しゅうえき）","doanh thu, lợi nhuận"]]
+  },
+  // === Nhóm 1: 企画・広報業務 ===
+  {
+    cat:"企画・広報業務",
+    jp:"「ADR」の説明（せつめい）として正（ただ）しいものはどれですか？",
+    fu:"（「ADR」の せつめいとして ただしいものは どれですか？）",
+    vn:"ADR (Average Daily Rate) là gì?",
+    opts:["宿泊施設（しゅくはくしせつ）の総売上（そううりあげ）のこと","稼働（かどう）している客室（きゃくしつ）一室（いっしつ）あたりの平均販売単価（へいきんはんばいたんか）","全客室（ぜんきゃくしつ）一室（いっしつ）あたりの収益（しゅうえき）"],
+    ans:1,
+    evn:"ADR = Tổng doanh thu phòng ÷ Số phòng đã bán (có khách). Khác với RevPAR, ADR chỉ tính các phòng thực sự đã được bán.",
+    ejp:"ADR（Average Daily Rate）＝宿泊売上合計÷稼働客室数。RevPARとの違いは、ADRは実際に販売された部屋のみを対象にする点です。",
+    vocab:[["ADR","giá bán trung bình mỗi phòng (Average Daily Rate)"],["稼働客室（かどうきゃくしつ）","phòng đã có khách"],["RevPAR","doanh thu trên mỗi phòng có sẵn"]]
+  },
+  {
+    cat:"企画・広報業務",
+    jp:"「RevPAR」の計算方法（けいさんほうほう）として正（ただ）しいものはどれですか？",
+    fu:"（「RevPAR」の けいさんほうほうとして ただしいものは どれですか？）",
+    vn:"Công thức tính RevPAR là gì?",
+    opts:["総売上（そううりあげ）÷ 宿泊人数（しゅくはくにんずう）","ADR ÷ 稼働率（かどうりつ）","稼働率（かどうりつ）× ADR"],
+    ans:2,
+    evn:"RevPAR = OCC × ADR. Đây là chỉ số quan trọng thể hiện doanh thu trên mỗi phòng có sẵn (kể cả phòng trống), phản ánh tình trạng kinh doanh tổng thể.",
+    ejp:"RevPAR＝OCC×ADR。販売可能な全客室1室あたりの収益を示す指標で、宿泊施設の経営状態を把握するうえで重要です。",
+    vocab:[["RevPAR","doanh thu trên mỗi phòng có sẵn"],["OCC（稼働率）","tỷ lệ lấp đầy"],["ADR","giá bán trung bình"]]
+  },
+  {
+    cat:"企画・広報業務",
+    jp:"宿泊施設（しゅくはくしせつ）のSNS運用（うんよう）で最（もっと）も重要（じゅうよう）なことはどれですか？",
+    fu:"（しゅくはくしせつの SNSうんようで もっとも じゅうようなことは どれですか？）",
+    vn:"Điều quan trọng nhất trong vận hành SNS của cơ sở lưu trú là gì?",
+    opts:["フォロワー数（かず）を増（ふ）やすためにどんな内容（ないよう）でも毎日投稿（まいにちとうこう）する","お客様（きゃくさま）にとって価値（かち）のある情報（じょうほう）を定期的（ていきてき）に発信（はっしん）し、コメントや質問（しつもん）には迅速（じんそく）に返信（へんしん）する","競合（きょうごう）ホテルの悪口（わるくち）を投稿（とうこう）して差別化（さべつか）を図（はか）る"],
+    ans:1,
+    evn:"Trong vận hành SNS, cần đăng thông tin có giá trị (ảnh hấp dẫn, thông tin địa phương, khuyến mãi...) định kỳ và phản hồi nhanh các bình luận, câu hỏi của khách để tăng cường tương tác.",
+    ejp:"SNS運用では、施設の魅力的な写真・地元情報・お得なプロモーションなど価値ある情報を定期投稿し、お客様のコメントや質問には迅速に返信してコミュニケーションを活性化することが重要です。",
+    vocab:[["SNS運用（うんよう）","vận hành mạng xã hội"],["迅速（じんそく）","nhanh chóng"],["返信（へんしん）","phản hồi, trả lời"]]
+  },
+  // === Nhóm 1: 接客業務 ===
+  {
+    cat:"接客業務",
+    jp:"お客様（きゃくさま）をお迎（むか）えする際（さい）に最（もっと）も多（おお）く使（つか）われるおじぎはどれですか？",
+    fu:"（おきゃくさまを おむかえする さいに もっとも おおく つかわれる おじぎは どれですか？）",
+    vn:"Kiểu cúi đầu được sử dụng nhiều nhất khi chào đón khách là gì?",
+    opts:["会釈（えしゃく）（15度（ど））","普通礼（ふつうれい）・敬礼（けいれい）（30度（ど））","最敬礼（さいけいれい）（45度（ど））"],
+    ans:1,
+    evn:"Cúi đầu 30 độ là kiểu cúi phổ biến nhất, dùng khi chào đón khách và trong nhiều tình huống tiếp khách. Cúi 45 độ dùng khi tiễn khách hoặc xin lỗi.",
+    ejp:"普通礼（30度）はお客様をお迎えする時をはじめ、様々な場面で最も使われるおじぎです。最敬礼（45度）はお見送りやお詫びの際に使います。",
+    vocab:[["会釈（えしゃく）","cúi đầu nhẹ 15 độ"],["敬礼（けいれい）","cúi đầu 30 độ"],["最敬礼（さいけいれい）","cúi đầu sâu 45 độ"]]
+  },
+  {
+    cat:"接客業務",
+    jp:"お客様（きゃくさま）から急（きゅう）なリクエストがあり、すぐに判断（はんだん）できない場合（ばあい）はどうすべきですか？",
+    fu:"（おきゃくさまから きゅうな リクエストが あり、すぐに はんだんできない ばあいは どうすべきですか？）",
+    vn:"Khi không thể quyết định ngay về yêu cầu đột xuất của khách, phải làm gì?",
+    opts:["「できません」とすぐに断（ことわ）る","何（なに）も言（い）わずにその場（ば）を離（はな）れる","上司（じょうし）に相談（そうだん）する"],
+    ans:2,
+    evn:"Khi không thể quyết định ngay, không được từ chối ngay mà cần nghĩ cách đáp ứng yêu cầu của khách, và nếu không tự xử lý được thì phải hỏi ý kiến cấp trên.",
+    ejp:"急なリクエストにはまずどうしたらお客様の要望に応えられるか考え、その場で判断できなければ上司に相談することが重要です。すぐに断ることは避けましょう。",
+    vocab:[["上司（じょうし）","cấp trên"],["相談（そうだん）","tư vấn, hỏi ý kiến"],["判断（はんだん）","phán đoán, quyết định"]]
+  },
+  {
+    cat:"接客業務",
+    jp:"地図（ちず）を使（つか）ってお客様（きゃくさま）に道案内（みちあんない）をする際（さい）、正（ただ）しい指（ゆび）の使（つか）い方（かた）はどれですか？",
+    fu:"（ちずを つかって おきゃくさまに みちあんないを する さい、ただしい ゆびの つかいかたは どれですか？）",
+    vn:"Khi dùng bản đồ hướng dẫn đường cho khách, cách dùng tay đúng là gì?",
+    opts:["人差（ひとさ）し指（ゆび）1本（ぽん）で指（さ）す","手（て）のひらを上（うえ）に向（む）け、4本（ほん）の指（ゆび）をそろえて案内（あんない）する","指（ゆび）は使（つか）わず、目（め）で方向（ほうこう）を示（しめ）す"],
+    ans:1,
+    evn:"Khi hướng dẫn đường, phải ngửa lòng bàn tay và chỉ bằng 4 ngón tay khép lại. Chỉ bằng 1 ngón tay trỏ là thô lỗ và không được dùng khi tiếp khách.",
+    ejp:"道案内の際には手のひらを上に向け4本の指をそろえてご案内します。1本指で指すのは失礼にあたるため、接客においては避けるべきです。",
+    vocab:[["手のひら（てのひら）","lòng bàn tay"],["失礼（しつれい）","thô lỗ, bất lịch sự"],["道案内（みちあんない）","hướng dẫn đường"]]
+  },
+  {
+    cat:"接客業務",
+    jp:"敬語（けいご）の種類（しゅるい）について、正（ただ）しい説明（せつめい）の組（く）み合（あ）わせはどれですか？",
+    fu:"（けいごの しゅるいについて、ただしい せつめいの くみあわせは どれですか？）",
+    vn:"Sự phân loại kính ngữ nào là đúng?",
+    opts:["尊敬語（そんけいご）＝自分（じぶん）がへりくだる言葉（ことば）","謙譲語（けんじょうご）＝語尾（ごび）に「です」「ます」をつける言葉（ことば）","尊敬語（そんけいご）＝相手（あいて）を立（た）てる言葉（ことば）、謙譲語（けんじょうご）＝自分（じぶん）がへりくだる言葉（ことば）"],
+    ans:2,
+    evn:"Tôn kính ngữ dùng để tôn trọng người trên/khách. Khiêm nhường ngữ dùng để hạ thấp bản thân qua đó tôn trọng đối phương. Lịch sự ngữ là thêm 'desu/masu' để nói chuyện lịch sự.",
+    ejp:"尊敬語は相手（目上の人）を立てる表現。謙譲語は自分をへりくだることで相手を立てる表現。丁寧語は「です・ます」を使い言い回しを丁寧にするものです。",
+    vocab:[["尊敬語（そんけいご）","tôn kính ngữ"],["謙譲語（けんじょうご）","khiêm nhường ngữ"],["丁寧語（ていねいご）","lịch sự ngữ"]]
+  },
+  {
+    cat:"接客業務",
+    jp:"館内（かんない）エレベーターを使用（しよう）する際（さい）の正（ただ）しい対応（たいおう）はどれですか？",
+    fu:"（かんない エレベーターを しようする さいの ただしい たいおうは どれですか？）",
+    vn:"Cách ứng xử đúng khi sử dụng thang máy trong khách sạn là gì?",
+    opts:["スタッフが先（さき）に乗（の）り込（こ）む","混（こ）んでいる時（とき）はお客様（きゃくさま）と一緒（いっしょ）に乗（の）らない","常（つね）にお客様（きゃくさま）を優先（ゆうせん）する"],
+    ans:2,
+    evn:"Khi phải dùng thang máy trong khách sạn, luôn nhường ưu tiên cho khách. Đây là nguyên tắc cơ bản trong tiếp khách.",
+    ejp:"やむを得ず館内エレベーターを使用する際には、常にお客様を優先します。これは接客の基本姿勢として徹底されるべきことです。",
+    vocab:[["優先（ゆうせん）","ưu tiên"],["館内（かんない）","trong cơ sở, nội bộ"],["エレベーター","thang máy"]]
+  },
+  {
+    cat:"接客業務",
+    jp:"クレーム（苦情（くじょう））対応（たいおう）として、最初（さいしょ）にすべきことはどれですか？",
+    fu:"（クレーム（くじょう）たいおうとして、さいしょに すべきことは どれですか？）",
+    vn:"Bước đầu tiên trong xử lý khiếu nại của khách là gì?",
+    opts:["クレームの原因（げんいん）をすぐに調（しら）べる","まず、不快（ふかい）にさせたことをお詫（わ）びする","責任者（せきにんしゃ）に電話（でんわ）をつなぐ"],
+    ans:1,
+    evn:"Quy trình xử lý khiếu nại: ①Trước tiên xin lỗi vì đã gây khó chịu ②Xác nhận nguyên nhân khiếu nại ③Báo cáo cấp trên. Thứ tự này rất quan trọng.",
+    ejp:"クレーム対応のポイントは①まず不快にさせたことをお詫びする②クレームの原因を丁寧に確認する③責任者に報告する、の順番で行うことが重要です。",
+    vocab:[["クレーム","khiếu nại, phàn nàn"],["お詫び（おわび）","lời xin lỗi"],["不快（ふかい）","khó chịu, không thoải mái"]]
+  },
+  // === Nhóm 1: レストランサービス業務 ===
+  {
+    cat:"レストランサービス",
+    jp:"洋食（ようしょく）の料理（りょうり）を提供（ていきょう）する際（さい）、正（ただ）しい方向（ほうこう）はどれですか？",
+    fu:"（ようしょくの りょうりを ていきょうする さい、ただしい ほうこうは どれですか？）",
+    vn:"Khi phục vụ món ăn Tây, hướng đúng là từ phía nào của khách?",
+    opts:["右側（みぎがわ）から提供（ていきょう）する","どちら側（がわ）でもよい","左側（ひだりがわ）から提供（ていきょう）する"],
+    ans:2,
+    evn:"Trong phục vụ ẩm thực Tây, món ăn được phục vụ từ phía bên trái của khách. Đồ uống được phục vụ từ phía bên phải.",
+    ejp:"洋食では基本的にお料理は左側から提供します。お飲み物は右側から提供するのが基本です。",
+    vocab:[["洋食（ようしょく）","ẩm thực kiểu Tây"],["提供（ていきょう）","phục vụ, cung cấp"],["左側（ひだりがわ）","phía bên trái"]]
+  },
+  {
+    cat:"レストランサービス",
+    jp:"レストランでの服装（ふくそう）・身（み）だしなみとして正（ただ）しいものはどれですか？",
+    fu:"（レストランでの ふくそう・みだしなみとして ただしいものは どれですか？）",
+    vn:"Quy định về trang phục và ngoại hình đúng khi làm việc tại nhà hàng là gì?",
+    opts:["髪（かみ）が長（なが）くてもそのままで問題（もんだい）ない","ネイルアートや派手（はで）なマニキュアは避（さ）け、爪（つめ）は短（みじか）く整（ととの）える","香（かお）りの強（つよ）い香水（こうすい）は気分（きぶん）が明（あか）るくなるので積極的（せっきょくてき）に使（つか）う"],
+    ans:1,
+    evn:"Nhân viên nhà hàng phải giữ vẻ ngoài sạch sẽ. Không được sơn móng tay lòe loẹt, không dùng nước hoa nồng. Tóc dài phải buộc gọn hoặc dùng lưới tóc để tóc không chạm vào thức ăn.",
+    ejp:"レストランスタッフは清潔感が最重要です。ネイルアート・派手なマニキュア・強い香水はNG。髪が長い場合はヘアネット等を使用し、顔や食品に髪がふれないようにします。",
+    vocab:[["身だしなみ（みだしなみ）","ngoại hình, cách ăn mặc"],["ネイルアート","nghệ thuật móng tay"],["ヘアネット","lưới tóc"]]
+  },
+  {
+    cat:"レストランサービス",
+    jp:"和食（わしょく）の「一汁三菜（いちじゅうさんさい）」の配置（はいち）として正（ただ）しいものはどれですか？",
+    fu:"（わしょくの「いちじゅうさんさい」の はいちとして ただしいものは どれですか？）",
+    vn:"Cách bày bàn ăn Nhật theo 'Ichiju-sansai' đúng là gì?",
+    opts:["左（ひだり）にお汁（しる）、右（みぎ）にご飯（はん）","奥（おく）にご飯（はん）、手前（てまえ）にお汁（しる）","左（ひだり）にご飯（はん）、右（みぎ）にお汁（しる）、左奥（ひだりおく）に副菜（ふくさい）、右奥（みぎおく）に主菜（しゅさい）"],
+    ans:2,
+    evn:"Cách bày bàn ăn Nhật theo 'Ichiju-sansai': Trái = cơm, Phải = canh, Trái trong = phụ món, Phải trong = món chính. Đây là kiến thức cơ bản trong phục vụ ẩm thực Nhật.",
+    ejp:"和食の基本「一汁三菜」の配置は、左側にご飯、右側に汁、左奥に副菜、右奥に主菜を置きます。",
+    vocab:[["一汁三菜（いちじゅうさんさい）","một canh ba món"],["副菜（ふくさい）","món phụ"],["主菜（しゅさい）","món chính"]]
+  },
+  {
+    cat:"レストランサービス",
+    jp:"食物（しょくもつ）アレルギーへの対応（たいおう）として正（ただ）しいものはどれですか？",
+    fu:"（しょくもつ アレルギーへの たいおうとして ただしいものは どれですか？）",
+    vn:"Cách xử lý đúng với dị ứng thực phẩm của khách là gì?",
+    opts:["アレルギーがあると申告（しんこく）されても、少量（しょうりょう）なら問題（もんだい）ないと判断（はんだん）してよい","アレルギー情報（じょうほう）はフロントだけで管理（かんり）し、調理場（ちょうりば）には伝（つた）えなくてよい","予約時（よやくじ）や来店時（らいてんじ）にアレルギーの有無（うむ）を確認（かくにん）し、正確（せいかく）な情報（じょうほう）を調理場（ちょうりば）やスタッフ内（ない）で共有（きょうゆう）する"],
+    ans:2,
+    evn:"Dị ứng thực phẩm có thể gây sốc phản vệ (anaphylactic shock) nguy hiểm tính mạng. Bắt buộc phải xác nhận khi đặt phòng/khi đến và chia sẻ thông tin này cho toàn bộ nhân viên và bếp.",
+    ejp:"アレルギー反応はアナフィラキシーショックなど命に関わる重篤な症状を引き起こす可能性があります。予約時や来店時に必ず確認し、調理場・スタッフ全員で共有することが必須です。",
+    vocab:[["アレルギー","dị ứng"],["アナフィラキシーショック","sốc phản vệ"],["共有（きょうゆう）","chia sẻ thông tin"]]
+  },
+  // === Nhóm 2: 安全衛生 ===
+  {
+    cat:"安全衛生",
+    jp:"宿泊施設（しゅくはくしせつ）で働（はたら）く従業員（じゅうぎょういん）が非常時（ひじょうじ）に備（そな）えてすべきことはどれですか？",
+    fu:"（しゅくはくしせつで はたらく じゅうぎょういんが ひじょうじに そなえて すべきことは どれですか？）",
+    vn:"Nhân viên cơ sở lưu trú cần chuẩn bị gì cho tình huống khẩn cấp?",
+    opts:["緊急時（きんきゅうじ）は119番（ばん）に電話（でんわ）する方法（ほうほう）だけ知（し）っていればよい","避難訓練（ひなんくんれん）に参加（さんか）し、消火器（しょうかき）の場所（ばしょ）・使（つか）い方（かた）や非常口（ひじょうぐち）・避難経路（ひなんけいろ）を正（ただ）しく理解（りかい）しておく","上司（じょうし）に任（まか）せれば問題（もんだい）ない"],
+    ans:1,
+    evn:"Tất cả nhân viên đều phải tham gia diễn tập thường xuyên và nắm rõ vị trí, cách sử dụng bình cứu hỏa, thiết bị báo cháy, cũng như lối thoát hiểm và đường sơ tán.",
+    ejp:"日常から訓練を行い、火災報知器・消火器・避難具の場所と使い方、非常口・避難経路をすべての従業員が正しく理解しておくことが義務です。",
+    vocab:[["避難訓練（ひなんくんれん）","diễn tập sơ tán"],["消火器（しょうかき）","bình cứu hỏa"],["火災報知器（かさいほうちき）","chuông báo cháy"]]
+  },
+  {
+    cat:"安全衛生",
+    jp:"地震（じしん）が発生（はっせい）した場合（ばあい）、お客様（きゃくさま）を避難（ひなん）させる際（さい）に絶対（ぜったい）にしてはいけないことはどれですか？",
+    fu:"（じしんが はっせいした ばあい、おきゃくさまを ひなんさせる さいに ぜったいに してはいけないことは どれですか？）",
+    vn:"Khi có động đất, điều tuyệt đối không được làm khi sơ tán khách là gì?",
+    opts:["非常階段（ひじょうかいだん）を使（つか）う","声（こえ）をかけながらお客様（きゃくさま）を誘導（ゆうどう）する","エレベーターを使用（しよう）する"],
+    ans:2,
+    evn:"Khi có động đất, tuyệt đối không dùng thang máy vì có nguy cơ mất điện, bị kẹt. Phải dùng cầu thang bộ thoát hiểm để sơ tán khách đến nơi an toàn.",
+    ejp:"地震発生時は絶対にエレベーターを使用せず、非常階段等を使用して速やかにお客様を安全な場所に避難させます。エレベーターは停電・閉じ込め等のリスクがあります。",
+    vocab:[["地震（じしん）","động đất"],["非常階段（ひじょうかいだん）","cầu thang bộ thoát hiểm"],["閉じ込め（とじこめ）","bị kẹt, bị nhốt"]]
+  },
+  {
+    cat:"安全衛生",
+    jp:"宿泊施設（しゅくはくしせつ）での衛生管理（えいせいかんり）として正（ただ）しいものはどれですか？",
+    fu:"（しゅくはくしせつでの えいせいかんりとして ただしいものは どれですか？）",
+    vn:"Biện pháp vệ sinh đúng trong cơ sở lưu trú là gì?",
+    opts:["手洗（てあら）いは食事（しょくじ）の前（まえ）だけ行（おこな）えばよい","ユニフォームは週（しゅう）に1回（かい）洗濯（せんたく）すれば清潔（せいけつ）といえる","食品（しょくひん）をあつかう前後（ぜんご）やトイレ使用後（しようご）は手洗（てあら）いとアルコール消毒（しょうどく）を徹底（てってい）する"],
+    ans:2,
+    evn:"Phải rửa tay thường xuyên trước/sau khi xử lý thực phẩm và sau khi đi vệ sinh. Ngoài xà phòng, còn cần khử trùng bằng cồn để đảm bảo vệ sinh.",
+    ejp:"食品をあつかう前後やトイレ使用後など定期的に手を洗うこと、またハンドソープを使った手洗いのほか、アルコールの手指消毒も行うことが求められます。",
+    vocab:[["衛生管理（えいせいかんり）","quản lý vệ sinh"],["アルコール消毒（しょうどく）","khử trùng bằng cồn"],["徹底（てってい）","triệt để, nghiêm túc thực hiện"]]
+  },
+  {
+    cat:"安全衛生",
+    jp:"火災（かさい）を発見（はっけん）した場合（ばあい）、最初（さいしょ）にすべき行動（こうどう）はどれですか？",
+    fu:"（かさいを はっけんした ばあい、さいしょに すべき こうどうは どれですか？）",
+    vn:"Khi phát hiện hỏa hoạn, hành động đầu tiên cần làm là gì?",
+    opts:["一人（ひとり）でこっそり消火（しょうか）を試（こころ）みる","お客様（きゃくさま）を全員（ぜんいん）客室（きゃくしつ）に戻（もど）す","速（すみ）やかに初期消火（しょきしょうか）を実施（じっし）し、119番（ばん）に連絡（れんらく）してお客様（きゃくさま）を安全（あんぜん）に避難（ひなん）させる"],
+    ans:2,
+    evn:"Khi phát hiện hỏa hoạn: dập lửa ban đầu, gọi 119 (cứu hỏa) và giải thích tình huống chi tiết, đồng thời sơ tán khách đến nơi an toàn.",
+    ejp:"火災発見時は速やかに初期消火を実施し、消防署（119番）に連絡して消防車・救急車を要請するとともに、状況をできるだけ詳しく説明してお客様を避難させます。",
+    vocab:[["初期消火（しょきしょうか）","dập lửa ban đầu"],["119番（ひゃくじゅうくばん）","số cứu hỏa Nhật Bản"],["避難（ひなん）","sơ tán, thoát hiểm"]]
+  },
+  {
+    cat:"安全衛生",
+    jp:"盲導犬（もうどうけん）を連（つ）れたお客様（きゃくさま）が来館（らいかん）した場合（ばあい）の正（ただ）しい対応（たいおう）はどれですか？",
+    fu:"（もうどうけんを つれた おきゃくさまが らいかんした ばあいの ただしい たいおうは どれですか？）",
+    vn:"Khi khách đến cùng chó dẫn đường (cho người khiếm thị), cách xử lý đúng là gì?",
+    opts:["衛生上（えいじょうじょう）の理由（りゆう）から入館（にゅうかん）を断（ことわ）る","盲導犬（もうどうけん）だけ外（そと）でお待（ま）ちいただくよう伝（つた）える","決（けっ）して入館（にゅうかん）を断（ことわ）ることなく、必要（ひつよう）なサポートを確認（かくにん）して対応（たいおう）する"],
+    ans:2,
+    evn:"Khi khách khiếm thị đến cùng chó dẫn đường, tuyệt đối không được từ chối. Phải hỏi thăm và cung cấp hỗ trợ cần thiết cho khách.",
+    ejp:"目の不自由なお客様が盲導犬を連れて来られた場合は、決して盲導犬の受け入れを断るようなことがあってはいけません。必要なサポートを確認してご対応します。",
+    vocab:[["盲導犬（もうどうけん）","chó dẫn đường cho người khiếm thị"],["視覚障害者（しかくしょうがいしゃ）","người khiếm thị"],["サポート","hỗ trợ"]]
+  },
+  // === Nhóm 3: 一般的な知識 ===
+  {
+    cat:"一般的な知識",
+    jp:"日本（にほん）のホテル・旅館（りょかん）でチップを渡（わた）されたときの正（ただ）しい対応（たいおう）はどれですか？",
+    fu:"（にほんの ホテル・りょかんで チップを わたされたときの ただしい たいおうは どれですか？）",
+    vn:"Khi được khách đưa tiền tip tại khách sạn/ryokan Nhật Bản, phải làm gì?",
+    opts:["ありがたくいただく","もっと多（おお）くほしいと伝（つた）える","丁寧（ていねい）にお断（ことわ）りする"],
+    ans:2,
+    evn:"Nhật Bản không có văn hóa tiền tip. Cơ sở lưu trú thường tính phí dịch vụ riêng hoặc gộp vào giá phòng. Nhận tiền tip là không đúng, phải từ chối lịch sự.",
+    ejp:"日本ではチップを受け取る文化はありません。宿泊施設ではサービス料を宿泊料金に含む場合と別に請求する場合があります。チップは丁寧にお断りするのが正しいマナーです。",
+    vocab:[["チップ","tiền tip, tiền bo"],["サービス料（サービスりょう）","phí dịch vụ"],["丁寧（ていねい）","lịch sự, chu đáo"]]
+  },
+  {
+    cat:"一般的な知識",
+    jp:"「おもてなし」の精神（せいしん）として正（ただ）しい説明（せつめい）はどれですか？",
+    fu:"（「おもてなし」の せいしんとして ただしい せつめいは どれですか？）",
+    vn:"Mô tả đúng về tinh thần 'Omotenashi' là gì?",
+    opts:["マニュアル通（どお）りのサービスを提供（ていきょう）すること","お客様（きゃくさま）の要求（ようきゅう）が出（で）てから対応（たいおう）すること","相手（あいて）を思（おも）いやり、心（こころ）を込（こ）めた接客（せっきゃく）やサービスを提供（ていきょう）すること"],
+    ans:2,
+    evn:"Omotenashi là tinh thần mà người Nhật trân trọng, là nền tảng của dịch vụ tiếp khách. Đồng nghĩa với 'Hospitality' trong tiếng Anh — thể hiện sự quan tâm chân thành và phục vụ từ trái tim.",
+    ejp:"「おもてなし」は日本人が大切にしてきた精神で、接客サービスの基本となります。英語のホスピタリティ（Hospitality）と同意語であり、相手への思いやりと心を込めたサービスが本質です。",
+    vocab:[["おもてなし","Omotenashi, tinh thần phục vụ chân thành"],["ホスピタリティ","hospitality, lòng hiếu khách"],["思いやり（おもいやり）","sự quan tâm, đồng cảm"]]
+  },
+  {
+    cat:"一般的な知識",
+    jp:"従業員同士（じゅうぎょういんどうし）の正（ただ）しいあいさつとして適切（てきせつ）なものはどれですか？",
+    fu:"（じゅうぎょういんどうしの ただしい あいさつとして てきせつなものは どれですか？）",
+    vn:"Lời chào đúng giữa các nhân viên với nhau là gì?",
+    opts:["退勤（たいきん）する人（ひと）に「おはようございます」と言（い）う","出勤時（しゅっきんじ）に「お疲（つか）れさまでした」と言（い）う","出勤時（しゅっきんじ）には「おはようございます」、退勤時（たいきんじ）には「お先（さき）に失礼（しつれい）します」と言（い）う"],
+    ans:2,
+    evn:"Quy tắc chào hỏi giữa nhân viên: Khi đến làm: 'Ohayou gozaimasu', khi về trước đồng nghiệp: 'Osaki ni shitsurei shimasu', với người đang về: 'Otsukaresama deshita'.",
+    ejp:"従業員同士の基本あいさつ：出勤時「おはようございます」、退勤時「お先に失礼します」、退勤する人へは「お疲れさまでした」と言います。",
+    vocab:[["出勤（しゅっきん）","đi làm, đến nơi làm việc"],["退勤（たいきん）","tan làm, rời nơi làm việc"],["お先に失礼します（おさきに しつれいします）","xin phép về trước"]]
+  },
+  {
+    cat:"一般的な知識",
+    jp:"車（くるま）いすのお客様（きゃくさま）とコミュニケーションをとる際（さい）の正（ただ）しい対応（たいおう）はどれですか？",
+    fu:"（くるまいすの おきゃくさまと コミュニケーションを とる さいの ただしい たいおうは どれですか？）",
+    vn:"Cách giao tiếp đúng với khách ngồi xe lăn là gì?",
+    opts:["立（た）ったまま、上（うえ）から話（はな）しかける","大（おお）きな声（こえ）でゆっくり話（はな）す","お客様（きゃくさま）と目（め）の高（たか）さを合（あ）わせて対応（たいおう）する"],
+    ans:2,
+    evn:"Khi giao tiếp với khách ngồi xe lăn, phải ngồi xuống hoặc cúi người để ngang tầm mắt khách. Đứng thẳng và nói từ trên xuống sẽ tạo cảm giác áp lực cho khách.",
+    ejp:"車いすのお客様とのコミュニケーションをとる時には、お客様と目の高さを合わせて対応します。立ったまま上から話すのはお客様に威圧感を与えてしまいます。",
+    vocab:[["車いす（くるまいす）","xe lăn"],["目の高さ（めのたかさ）","ngang tầm mắt"],["威圧感（いあつかん）","cảm giác bị áp lực"]]
+  },
+  {
+    cat:"一般的な知識",
+    jp:"「環境対応（かんきょうたいおう）」としてSDGsの観点（かんてん）から宿泊施設（しゅくはくしせつ）に求（もと）められる取（と）り組（く）みはどれですか？",
+    fu:"（「かんきょうたいおう」として SDGsの かんてんから しゅくはくしせつに もとめられる とりくみは どれですか？）",
+    vn:"Từ góc độ SDGs, cơ sở lưu trú cần thực hiện những biện pháp bảo vệ môi trường nào?",
+    opts:["サービスの質（しつ）を上（あ）げるために電気（でんき）・水（みず）を惜（お）しみなく使（つか）う","節電（せつでん）・節水（せっすい）などの省（しょう）エネルギーに努（つと）め、ゴミの分別（ぶんべつ）を行（おこな）う","環境（かんきょう）への取（と）り組（く）みはコストがかかるので行（おこな）わなくてよい"],
+    ans:1,
+    evn:"Trong bối cảnh SDGs ngày càng quan trọng, cơ sở lưu trú phải nỗ lực tiết kiệm điện, nước, tránh lãng phí giấy và phân loại rác đúng cách. Nhân viên cũng nên đề xuất các sáng kiến tái chế với cấp trên.",
+    ejp:"SDGsの重要性が増す中、宿泊施設において節電・節水などの省エネルギーに努め、紙の無駄使いをなくし分別を徹底すること、さらに環境リサイクルや資源の節減について上司や担当者に提案することが求められます。",
+    vocab:[["SDGs","Mục tiêu phát triển bền vững"],["節電（せつでん）","tiết kiệm điện"],["ゴミの分別（ぶんべつ）","phân loại rác"]]
+  }
+];
+
+// ===== STATE =====
+let QUESTIONS = [];
+let currentQ = 0;
+let answers, revealed, flagged;
+let timerSec = 3600;
+let timerInterval = null;
+let examFinished = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickQuestions() {
+  return shuffle(BANK).slice(0, Math.min(30, BANK.length));
+}
+
+// ===== TIMER =====
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timerSec--;
+    updateTimerDisplay();
+    if (timerSec <= 0) { clearInterval(timerInterval); finishExam(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const h = String(Math.floor(timerSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${h}:${m}:${s}`;
+  el.className = 'timer-display' + (timerSec < 300 ? ' warning' : '');
+}
+
+// ===== START =====
+function startExam() {
+  QUESTIONS = pickQuestions();
+  answers = new Array(QUESTIONS.length).fill(null);
+  revealed = new Array(QUESTIONS.length).fill(false);
+  flagged = new Array(QUESTIONS.length).fill(false);
+  timerSec = 3600; examFinished = false; currentQ = 0;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'flex';
+  buildSideNav();
+  renderQuestion(0);
+  startTimer();
+}
+
+// ===== SIDE NAV =====
+function buildSideNav() {
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML = QUESTIONS.map((_, i) => {
+    let cls = i === currentQ ? 'nav-btn current' : 'nav-btn';
+    return `<button class="${cls}" id="navBtn${i}" onclick="goToQuestion(${i})">${i + 1}</button>`;
+  }).join('');
+}
+
+function updateSideNav() {
+  QUESTIONS.forEach((_, i) => {
+    const btn = document.getElementById('navBtn' + i);
+    if (!btn) return;
+    let cls = 'nav-btn';
+    if (i === currentQ) cls += ' current';
+    if (answers[i] !== null) cls += ' answered';
+    btn.className = cls;
+  });
+}
+
+function goToQuestion(idx) {
+  currentQ = idx;
+  renderQuestion(idx);
+  updateSideNav();
+  updateNavBtns();
+}
+
+// ===== RENDER =====
+function renderQuestion(idx) {
+  currentQ = idx;
+  const q = QUESTIONS[idx];
+  document.getElementById('qNumLabel').textContent = `設問：${idx + 1}`;
+
+  let html = `<div class="question-card">`;
+  html += `<div class="q-header">`;
+  html += `<div><span class="category-badge">${q.cat}</span></div>`;
+  html += `<span class="q-number">問題（もんだい）${idx + 1}：</span>${q.jp}`;
+  html += `<div class="q-furigana">${q.fu}</div>`;
+  html += `</div>`;
+
+  if (revealed[idx]) {
+    const ok = answers[idx] === q.ans;
+    html += `<div class="result-tag ${ok ? 'correct-tag' : 'wrong-tag'}">${ok ? '✅ 正解（せいかい）！' : '❌ 不正解（ふせいかい）'}</div>`;
+  }
+
+  html += `<div class="options-list">`;
+  q.opts.forEach((opt, oi) => {
+    let cls = 'option-item';
+    let badge = '';
+    if (revealed[idx]) {
+      if (oi === q.ans) { cls += ' correct'; badge = '<span class="opt-badge">✓</span>'; }
+      else if (oi === answers[idx] && answers[idx] !== q.ans) { cls += ' wrong'; badge = '<span class="opt-badge">✗</span>'; }
+    } else if (answers[idx] === oi) {
+      cls += ' selected';
+    }
+    html += `<div class="${cls}" onclick="selectAnswer(${idx},${oi})">
+      <span class="opt-num">${oi + 1}</span>
+      <span class="opt-text">${opt}</span>
+      ${badge}
+    </div>`;
+  });
+  html += `</div>`;
+
+  if (revealed[idx]) {
+    html += `<div class="explanation">`;
+    html += `<div class="exp-question-label">Đề bài / 問題の意味</div>`;
+    html += `<div class="exp-question-vn">${q.vn}</div>`;
+    html += `<span class="exp-label">Giải thích / 解説</span>`;
+    html += `<div class="exp-vn">${q.evn}</div>`;
+    html += `<div class="exp-jp">${q.ejp}</div>`;
+    html += `<div class="vocab-label">Từ vựng / 単語</div>`;
+    html += `<div class="vocab-grid">`;
+    q.vocab.forEach(v => {
+      html += `<div class="vocab-item"><div class="vocab-jp">${v[0]}</div><div class="vocab-vn">${v[1]}</div></div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('examMain').innerHTML = html;
+  document.getElementById('examMain').scrollTop = 0;
+  updateProgressInfo();
+  updateNavBtns();
+  updateSideNav();
+}
+
+// ===== SELECT =====
+function selectAnswer(qIdx, optIdx) {
+  if (revealed[qIdx] || examFinished) return;
+  answers[qIdx] = optIdx;
+  revealed[qIdx] = true;
+  renderQuestion(qIdx);
+  updateSideNav();
+  if (!examFinished && qIdx < QUESTIONS.length - 1 && currentQ === qIdx) {
+    setTimeout(() => goToQuestion(qIdx + 1), 1800);
+  }
+}
+
+// ===== NAVIGATE =====
+function navigate(delta) {
+  const next = currentQ + delta;
+  if (next >= 0 && next < QUESTIONS.length) goToQuestion(next);
+}
+
+function updateNavBtns() {
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  const nxt = document.getElementById('nextBtn');
+  if (currentQ === QUESTIONS.length - 1) {
+    nxt.textContent = '終了（しゅうりょう） ▶';
+    nxt.onclick = confirmEnd;
+  } else {
+    nxt.textContent = '次（つぎ）へ ▶';
+    nxt.onclick = () => navigate(1);
+  }
+}
+
+function updateProgressInfo() {
+  const done = answers.filter(a => a !== null).length;
+  document.getElementById('progressInfo').textContent = `${done} / ${QUESTIONS.length} 回答済`;
+}
+
+// ===== END =====
+function confirmEnd() {
+  const un = answers.filter(a => a === null).length;
+  document.getElementById('modalText').innerHTML = un > 0
+    ? `まだ<strong>${un}問</strong>（もん）が未回答（みかいとう）です。<br>本当に終了しますか？`
+    : '試験（しけん）を終了（しゅうりょう）しますか？';
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+}
+
+function finishExam() {
+  closeModal();
+  examFinished = true;
+  clearInterval(timerInterval);
+  showResults();
+}
+
+// ===== RESULTS =====
+function showResults() {
+  document.getElementById('examScreen').style.display = 'none';
+  const rs = document.getElementById('resultScreen');
+  rs.style.display = 'flex';
+  const correct = QUESTIONS.reduce((s, q, i) => s + (answers[i] === q.ans ? 1 : 0), 0);
+  const total = QUESTIONS.length;
+  const pct = Math.round(correct / total * 100);
+  const passed = pct >= 67;
+
+  document.getElementById('resultScore').textContent = `${correct}/${total}`;
+  document.getElementById('resultPass').textContent = passed ? '合格' : '不合格';
+  const circle = document.getElementById('resultCircle');
+  circle.className = 'result-score-circle ' + (passed ? 'pass' : 'fail');
+  const verdict = document.getElementById('resultVerdict');
+  verdict.className = 'result-verdict ' + (passed ? 'pass' : 'fail');
+  verdict.textContent = passed ? '合格（ごうかく）おめでとうございます！🎉' : '残念（ざんねん）、もう一度挑戦してください';
+  document.getElementById('resultDetail').innerHTML =
+    `正解（せいかい）：${correct}/${total}問（${pct}%）<br>合格（ごうかく）ライン：20問（67%）以上（いじょう）`;
+
+  let bd = '';
+  QUESTIONS.forEach((q, i) => {
+    const ok = answers[i] === q.ans;
+    const icon = answers[i] === null ? '⬜' : (ok ? '✅' : '❌');
+    const txt = q.jp.replace(/<[^>]+>/g, '').substring(0, 28) + '…';
+    bd += `<div class="breakdown-row"><span class="q-label">問${i + 1}</span><span class="q-text">${txt}</span><span class="q-result">${icon}</span></div>`;
+  });
+  document.getElementById('resultBreakdown').innerHTML = bd;
+}
+
+function retryExam() {
+  answers = new Array(QUESTIONS.length).fill(null);
+  revealed = new Array(QUESTIONS.length).fill(false);
+  flagged = new Array(QUESTIONS.length).fill(false);
+  timerSec = 3600; examFinished = false; currentQ = 0;
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('examScreen').style.display = 'flex';
+  buildSideNav();
+  renderQuestion(0);
+  startTimer();
+}
+
+function newSet() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
